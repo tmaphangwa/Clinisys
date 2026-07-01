@@ -1,6 +1,16 @@
+using Clinisys.Data;
+using Clinisys.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("DepoloyConnection") ?? throw new InvalidOperationException("Connection string 'DepoloyConnection' not found.");
+
+builder.Services.AddDbContext<ClinisysDbContext>(options =>
+    options.UseSqlServer(connectionString)
+);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -13,6 +23,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+// Map minimal API endpoints
 
 app.UseHttpsRedirection();
 
