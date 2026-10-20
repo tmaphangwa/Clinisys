@@ -1,19 +1,25 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Clinisys.Data;
+using Clinisys.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
 using System.Runtime;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Clinisys.Auth
 {
-    public class TokenSevice
+    public class TokenService : ITokenService
     {
         private readonly IConfiguration? _config;
+        private readonly ClinisysDbContext _context;
 
-        public TokenSevice(IConfiguration? config)
+        public TokenService(IConfiguration? config, ClinisysDbContext context)
         {
             _config = config;
+            _context = context;
         }
 
         public (string Token, DateTime ExpiresAt) CreateToken(IdentityUser user, IEnumerable<string> roles)
@@ -48,5 +54,27 @@ namespace Clinisys.Auth
 
             return (token, expiresAt);
         }
+
+        public string CreateRefreshToken()
+        {
+            // A refresh token is just a large cryptographically-random value.
+            // RandomNumberGenerator replaces the obsolete RNGCryptoServiceProvider.
+            var randomBytes = RandomNumberGenerator.GetBytes(64);
+            return Convert.ToBase64String(randomBytes);
+        }
+
+        public async Task RevokeAllActiveTokensAsync(string userId)
+        {
+            List<RefreshToken> activeTokens = await _context.RefreshTokens
+                .Where(t => t.UserId == userId && t.Revoked == null).ToListAsync();
+
+            foreach (var token in activeTokens)
+            {
+                token.Revoked = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
+
+        }
     }
 }
+    
