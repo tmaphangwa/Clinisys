@@ -9,6 +9,7 @@
         public required string SubscriptionId { get; set; }
 
         public ICollection<Appointment>? Apointment { get; set; }
+        public ICollection<ClinicSuscription>? ClinicSuscriptions { get; set; }
         public ICollection<Diagnosis>? Diagnosis { get; set; }
         public ICollection<Employee>? Employee { get; set; }
         public ICollection<Illness>? Illness { get; set; }

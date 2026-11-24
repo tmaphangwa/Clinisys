@@ -18,6 +18,7 @@ namespace Clinisys.Data
         public DbSet<Clinisys.Models.Employee> Employee { get; set; } = default!;
         public DbSet<Clinisys.Models.Diagnosis> Diagnosis { get; set; } = default!;
         public DbSet<Clinisys.Models.Contact> Contact { get; set; } = default!;
+        public DbSet<Clinisys.Models.ClinicSuscription> ClinicSuscriptions { get; set; } = default!;
         public DbSet<Clinisys.Models.Clinic> Clinic { get; set; } = default!;
         public DbSet<Clinisys.Models.BookingType> BookingType { get; set; } = default!;
         public DbSet<Clinisys.Models.Booking> Booking { get; set; } = default!;

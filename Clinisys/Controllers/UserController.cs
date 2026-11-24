@@ -1,6 +1,7 @@
 ﻿using Clinisys.Auth;
 using Clinisys.Data;
 using Clinisys.Models;
+using Clinisys.RequestDTo;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
@@ -32,8 +33,9 @@ namespace Clinisys.Controllers
             _configuration = configuration;
         }
 
-        [HttpPost("login")]
-        private async Task<IResult> LoginAsync(LoginRequest request)
+        [HttpPost]
+        [Route("login")]
+        public async Task<IResult> Login(LoginRequest request)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
@@ -43,6 +45,11 @@ namespace Clinisys.Controllers
 
             var roles = await _userManager.GetRolesAsync(user);
             var (accessToken, accessExpiresAt) = _tokenService.CreateToken(user, roles);
+
+            var employee= await _context.Employee.FindAsync(user.Id);
+
+            if (_tokenService.HasSuscription(employee.ClinicId))
+                return Results.Unauthorized();
 
             var refreshToken = _tokenService.CreateRefreshToken();
             var refreshExpiresAt = DateTime.UtcNow.AddDays(_configuration.GetValue<int>("Jwt:RefreshTokenDays"));
@@ -63,7 +70,53 @@ namespace Clinisys.Controllers
             });
         }
 
-        private async Task<IResult> RefreshAsync(RefreshRequest request)
+        [HttpPost]
+        [Route("register")]
+        public async Task<IResult> Register(Signup request)
+        {
+            var user = new IdentityUser { Email = request.Email, UserName = request.Email };
+            var result = await _userManager.CreateAsync(user, request.Password);
+
+            if (!result.Succeeded)
+                return Results.BadRequest(result.Errors);
+
+            Clinic clinic = new Clinic
+            {
+                Id = new Guid().ToString(),
+                Name = request.ClinicName,
+                DateCreated = DateOnly.FromDateTime(DateTime.Now),
+                SubscriptionId = "tryal"
+            };
+            var newClinic = await _context.Clinic.AddAsync(clinic);
+
+            Employee employee = new Employee
+            {
+                Id = new Guid().ToString(),
+                Name = request.Name,
+                Surname = request.Surname,
+                UserId = user.Id,
+                ClinicId = clinic.Id
+            };
+            var newEmployee = await _context.AddAsync(employee);
+
+            ClinicSuscription clinicSuscription = new ClinicSuscription
+            {
+                Id = new Guid().ToString(),
+                ClinicId = clinic.Id,
+                SuscriptionId = "tryal",
+                SuscriptionDate = DateTime.Now,
+                ExpireDate = DateTime.Now.AddDays(31)
+            };
+            var newSuscription = _context.AddAsync(clinicSuscription);
+
+            await _context.SaveChangesAsync();
+
+            return Results.Ok(new { mesage = "Acount Created"});
+        }
+
+        [HttpPost]
+        [Route("refreshToken")]
+        public   async Task<IResult> RefreshAsync(RefreshRequest request)
         {
             var existing = await _context.RefreshTokens
                 .FirstOrDefaultAsync(t => t.Token == request.RefreshToken);
@@ -113,7 +166,8 @@ namespace Clinisys.Controllers
             return Results.Ok(new {
                 user.Id, user.Email, roles,
                 accessToken, accessExpiresAt,
-                newRefreshToken, refreshExpiresAt});
+                newRefreshToken, refreshExpiresAt
+            });
         }
     }
 }

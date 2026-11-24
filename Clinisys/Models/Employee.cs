@@ -9,8 +9,8 @@ namespace Clinisys.Models
         public required string Surname { get; set; }
         public DateOnly? DOH { get; set; }
         public string? OccupationId { get; set; }
-        public string? UserId { get; set; } 
-        public string? ClinicId { get; set; }
+        public required string UserId { get; set; } 
+        public required string ClinicId { get; set; }
 
         public ICollection<Appointment>? Apointment { get; set; } = null;
         public Clinic? Clinic { get; set; }

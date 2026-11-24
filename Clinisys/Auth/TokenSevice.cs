@@ -75,6 +75,16 @@ namespace Clinisys.Auth
             }
 
         }
+
+        public bool HasSuscription(string clinicId) { 
+            var suscription = _context.ClinicSuscriptions
+                .FirstAsync(a  => a.ClinicId == clinicId && a.ExpireDate > DateTime.Now);
+
+            if(suscription == null)
+                return false;
+
+            return true;
+        }
     }
 }
     

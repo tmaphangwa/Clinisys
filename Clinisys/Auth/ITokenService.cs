@@ -8,5 +8,7 @@ namespace Clinisys.Auth
         string CreateRefreshToken();
         Task RevokeAllActiveTokensAsync(string userId);
 
+        bool HasSuscription(string clinicId);
+
     }
 }

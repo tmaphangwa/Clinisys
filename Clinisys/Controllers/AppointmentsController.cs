@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Clinisys.Models;
 using Clinisys.Data;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Clinisys.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class AppointmentsController : ControllerBase
     {
         private readonly ClinisysDbContext _context;
